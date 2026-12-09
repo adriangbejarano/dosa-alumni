@@ -16,14 +16,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .marca{display:flex;align-items:center;gap:12px;text-decoration:none}
 .marca img{height:40px}
 .marca .tag{background:var(--rojo);color:#fff;font-weight:800;font-size:13px;padding:6px 11px;border-radius:99px;letter-spacing:.06em}
-.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-.nav a{padding:9px 14px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;color:var(--gris)}
+.nav{display:flex;gap:2px;flex-wrap:nowrap;flex:1}
+.nav a{padding:8px 11px;border-radius:99px;text-decoration:none;font-weight:700;font-size:14px;color:var(--gris);white-space:nowrap}
 .nav a:hover{color:var(--tinta);background:var(--crema)}
 .nav a.on{background:var(--rojo);color:#fff}
 .user{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gris)}
-.burger{display:none}
+.btn.burger{display:none}
 main{max-width:1240px;margin:0 auto;padding:34px 24px 80px}
-@media(max-width:860px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;padding:12px 24px;border-bottom:1px solid var(--linea)}.nav.abierto{display:flex}.burger{display:block}.user .quien{display:none}}
+@media(max-width:1180px){.btn.burger{display:inline-flex}}
+@media(max-width:1180px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;padding:12px 24px;border-bottom:1px solid var(--linea)}.nav.abierto{display:flex}}
+@media(max-width:700px){.user .quien{display:none}}
 
 /* bits */
 .kicker{display:inline-flex;align-items:center;gap:6px;background:var(--rojo);color:#fff;font-weight:800;font-size:12px;padding:4px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.06em}
