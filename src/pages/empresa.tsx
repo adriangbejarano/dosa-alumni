@@ -115,7 +115,7 @@ export function Candidatos() {
           const a = c.alumni, p = a?.perfiles
           return (
             <div key={c.id} className="card">
-              <div className="entre"><div className="flota" style={{ boxShadow: 'none', padding: 0 }}><span className="ico" style={{ background: 'var(--rojo)', color: '#fff', fontWeight: 800 }}>{(p?.nombre || '?')[0]}</span><div><b>{nombreCompleto(p)}</b><small>{a?.ciclo || a?.etapa}{a?.promocion ? ' · Promoción ' + a.promocion : ''}</small></div></div><span className="chip rojo">{ESTADOS_CAND[c.estado]}</span></div>
+              <div className="entre"><div className="flota" style={{ boxShadow: 'none', padding: 0, border: 0, background: 'transparent' }}><span className="ico" style={{ background: 'var(--rojo)', color: '#fff', fontWeight: 800 }}>{(p?.nombre || '?')[0]}</span><div><b>{nombreCompleto(p)}</b><small>{a?.ciclo || a?.etapa}{a?.promocion ? ' · Promoción ' + a.promocion : ''}</small></div></div><span className="chip rojo">{ESTADOS_CAND[c.estado]}</span></div>
               <p>✉️ <a className="r" href={'mailto:' + p?.email}>{p?.email}</a>{p?.telefono ? ' · 📞 ' + p.telefono : ''}</p>
               {(a?.puesto || a?.empresa_actual) && <p>💼 {[a?.puesto, a?.empresa_actual].filter(Boolean).join(' en ')}</p>}
               {a?.bio && <p>{a.bio}</p>}

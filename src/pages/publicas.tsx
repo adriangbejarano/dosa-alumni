@@ -38,11 +38,11 @@ export function Landing() {
         <span className="kicker">🎓 La red de antiguos alumnos de DOSA</span>
         <h1 className="mt">Saliste del cole.<br /><em>El cole no sale de ti.</em></h1>
         <p>Empleo, ventajas, eventos y una comunidad de gente que pasó por las mismas aulas y talleres que tú.</p>
-        <div className="fila mt" style={{ justifyContent: 'center' }}>
+        <div className="fila mt">
           <Link className="btn b-rojo" to="/registro">Unirme a DOSA Alumni</Link>
           <Link className="btn b-linea" to="/registro?tipo=empresa">Soy empresa</Link>
         </div>
-        <div className="badges mt2">
+        <div className="badges mt">
           <span>💼 Bolsa de empleo</span><span>🎁 Ventajas exclusivas</span><span>📅 Eventos y reencuentros</span><span>👥 Directorio</span>
         </div>
         <div className="mock mt2" style={{ maxWidth: 940, margin: '50px auto 0' }}>
@@ -118,7 +118,7 @@ function MarcoAuth({ titulo, children }: { titulo: ReactNode; children: ReactNod
       <div className="lado">
         <Link to="/"><img src="/logo-blanco-fill.svg" alt="Salesianos Domingo Savio" /></Link>
         <div>
-          <span className="kicker" style={{ background: '#fff', color: 'var(--rojo)' }}>DOSA Alumni</span>
+          <span className="kicker" style={{ color: '#cbbfc1' }}>DOSA Alumni</span>
           <h1 style={{ fontSize: 'clamp(40px,4.6vw,64px)', marginTop: 16 }}>Una vez de DOSA,<br />siempre de DOSA.</h1>
         </div>
         <small style={{ opacity: .8 }}>Salesianos Santo Domingo Savio · Madrid</small>

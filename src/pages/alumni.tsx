@@ -178,7 +178,7 @@ export function Ventajas() {
       {lista === null ? <div className="cargando">Cargando…</div> : !lista.length ? <div className="vacio mt">Pronto publicaremos las primeras ventajas. 🎁</div> : (
         <div className="g3 mt">{lista.filter(v => !cat || v.categoria === cat).map((v, i) => (
           <div key={v.id} className={'card' + (i % 4 === 1 ? ' roja' : '')}>
-            <span className="emo">{v.emoji || '🎁'}</span><span className="chip" style={i % 4 === 1 ? { background: '#fff' } : {}}>{CATS[v.categoria] || v.categoria}{v.partner ? ' · ' + v.partner : ''}</span>
+            <span className="emo">{v.emoji || '🎁'}</span><span className="chip">{CATS[v.categoria] || v.categoria}{v.partner ? ' · ' + v.partner : ''}</span>
             <h3 className="mt1">{v.titulo}</h3><p className="pre">{v.descripcion}</p>
             {v.codigo && <p><b>Código: </b><code style={{ background: i % 4 === 1 ? '#fff' : 'var(--rosa)', color: 'var(--rojo)', padding: '3px 8px', borderRadius: 6, fontWeight: 800 }}>{v.codigo}</code></p>}
             {v.enlace && <a className={'btn b-mini mt1 ' + (i % 4 === 1 ? 'b-blanco' : 'b-rojo')} href={v.enlace} target="_blank" rel="noreferrer">Ver más ↗</a>}
@@ -251,7 +251,7 @@ export function Directorio() {
       {lista === null ? <div className="cargando">Cargando…</div> : !f.length ? <div className="vacio mt">Nadie por aquí todavía.</div> : (
         <div className="g3 mt">{f.map(d => (
           <div key={d.id} className="card">
-            <div className="flota" style={{ boxShadow: 'none', padding: 0 }}><span className="ico" style={{ background: 'var(--rojo)', color: '#fff', fontWeight: 800, fontSize: 17 }}>{(d.nombre || '?')[0]}{(d.apellidos || '')[0]}</span><div><b>{nombreCompleto(d)}</b><small>{d.ciclo || d.etapa}{d.promocion ? ' · ' + d.promocion : ''}</small></div></div>
+            <div className="flota" style={{ boxShadow: 'none', padding: 0, border: 0, background: 'transparent' }}><span className="ico" style={{ background: 'var(--rojo)', color: '#fff', fontWeight: 800, fontSize: 17 }}>{(d.nombre || '?')[0]}{(d.apellidos || '')[0]}</span><div><b>{nombreCompleto(d)}</b><small>{d.ciclo || d.etapa}{d.promocion ? ' · ' + d.promocion : ''}</small></div></div>
             {(d.puesto || d.empresa_actual) && <p>💼 {[d.puesto, d.empresa_actual].filter(Boolean).join(' en ')}</p>}
             {d.bio && <p style={{ fontSize: 14 }}>{d.bio}</p>}
             {d.linkedin && <a className="btn b-linea b-mini mt1" href={d.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
