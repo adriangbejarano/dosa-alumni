@@ -1,0 +1,1 @@
+{ "rewrites": [{ "source": "/((?!assets/|fonts/|.*\\.(?:svg|jpg|png|ico|woff2)$).*)", "destination": "/index.html" }] }
