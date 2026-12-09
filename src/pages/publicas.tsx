@@ -1,4 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+gsap.registerPlugin(ScrollTrigger)
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { CICLOS, ETAPAS, errorES, supabase } from '../lib'
@@ -31,12 +34,42 @@ function Pie() {
 
 export function Landing() {
   const [tab, setTab] = useState<'alumni' | 'empresas'>('alumni')
+  const raiz = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      const t = gsap.timeline({ defaults: { ease: 'power4.out' } })
+      t.from('.hero .kicker', { y: 12, opacity: 0, duration: .5 })
+        .from('.hero h1 .ln > *', { yPercent: 105, duration: 1, stagger: .12 }, '-=.2')
+        .from('.hero p, .hero .fila, .hero .badges span', { y: 18, opacity: 0, duration: .6, stagger: .06 }, '-=.6')
+        .from('.retratos img', { y: 120, opacity: 0, rotate: () => gsap.utils.random(-6, 6), duration: 1, stagger: .1, ease: 'back.out(1.3)' }, '-=.6')
+        .from('.mock .flota', { scale: .7, opacity: 0, duration: .6, stagger: .15, ease: 'back.out(2)' }, '-=.4')
+      gsap.to('.mock .flota', { y: -8, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: .5 })
+      gsap.utils.toArray<HTMLElement>('.retratos img').forEach((img, i) => gsap.to(img, { yPercent: [-6, 6, -10, 4][i], ease: 'none', scrollTrigger: { trigger: '.mock', start: 'top bottom', end: 'bottom top', scrub: true } }))
+      const cinta = gsap.to('.cinta .pista', { xPercent: -50, duration: 32, ease: 'none', repeat: -1 })
+      ScrollTrigger.create({ onUpdate: s => { gsap.to(cinta, { timeScale: 1 + Math.min(Math.abs(s.getVelocity()) / 400, 4), duration: .2, overwrite: true, onComplete: () => { gsap.to(cinta, { timeScale: 1, duration: 1 }) } }) } })
+      gsap.utils.toArray<HTMLElement>('.aparece').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }))
+      gsap.utils.toArray<HTMLElement>('.cifra b').forEach(b => {
+        const n = Number(b.dataset.n), o = { v: b.dataset.y ? 1900 : 0 }
+        const pinta = () => { const v = Math.round(o.v); b.textContent = (b.dataset.pre || '') + (b.dataset.y ? v : v.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)) + (b.dataset.suf || '') }
+        pinta(); gsap.to(o, { v: n, duration: 1.8, ease: 'power2.out', onUpdate: pinta, scrollTrigger: { trigger: b, start: 'top 88%' } })
+      })
+      gsap.utils.toArray<HTMLElement>('.par').forEach(par => {
+        gsap.timeline({ scrollTrigger: { trigger: par, start: 'top 82%' } })
+          .fromTo(par.querySelector('.viejo'), { '--s': 0 }, { '--s': 1, duration: .6, ease: 'power2.inOut' })
+          .to(par.querySelector('.viejo'), { opacity: .45, duration: .3 }, '<.3')
+          .from(par.querySelector('.nuevo'), { y: 24, opacity: 0, duration: .6, ease: 'power3.out' }, '<')
+      })
+      gsap.from('.cierre h2 .ln > *', { yPercent: 105, duration: 1, stagger: .1, ease: 'power4.out', scrollTrigger: { trigger: '.cierre', start: 'top 75%' } })
+    }, raiz)
+    return () => ctx.revert()
+  }, [])
   return (
-    <>
+    <div ref={raiz}>
       <Cabecera />
       <section className="hero"><div className="in">
         <span className="kicker">🎓 La red de antiguos alumnos de DOSA</span>
-        <h1 className="mt">Saliste del cole.<br /><em>El cole no sale de ti.</em></h1>
+        <h1 className="mt"><span className="ln"><span>Saliste del cole.</span></span><span className="ln"><em>El cole no sale de ti.</em></span></h1>
         <p>Empleo, ventajas, eventos y una comunidad de gente que pasó por las mismas aulas y talleres que tú.</p>
         <div className="fila mt">
           <Link className="btn b-rojo" to="/registro">Unirme a DOSA Alumni</Link>
@@ -53,7 +86,19 @@ export function Landing() {
         </div>
       </div></section>
 
-      <section className="franja" style={{ textAlign: 'center' }}>
+      <div className="cinta" aria-hidden="true"><div className="pista">{[0, 1].map(k => <span key={k}>{['Marketing y Publicidad', 'DAM', 'Mecatrónica', 'Telecomunicaciones', 'Soldadura y Calderería', 'Mecanizado', 'Guía en el Medio Natural', 'SMR', 'Instalaciones Eléctricas', 'TSEAS', 'Diseño en Fabricación Mecánica', 'Construcciones Metálicas', 'Mantenimiento Electromecánico'].map(c => <i key={c}>{c}</i>)}</span>)}</div></div>
+
+      <section className="franja aparece">
+        <span className="kicker">Desde 1947</span>
+        <div className="cifras mt">
+          <div className="cifra"><b data-n="1947" data-y="1">1947</b><span>Doce chavales y dos balones: así empezó la casa</span></div>
+          <div className="cifra"><b data-n="1400" data-pre="+">+1.400</b><span>Alumnos en el cole hoy</span></div>
+          <div className="cifra"><b data-n="18">18</b><span>Ciclos de Formación Profesional</span></div>
+          <div className="cifra"><b data-n="0" data-suf=" €">0 €</b><span>Lo que cuesta unirse</span></div>
+        </div>
+      </section>
+
+      <section className="franja aparece" style={{ textAlign: 'center' }}>
         <h2 className="h2">Una red pensada para <span className="r">los dos lados</span></h2>
         <p className="lead" style={{ margin: '14px auto 0' }}>Antiguos alumnos que buscan su siguiente paso y empresas que buscan buena gente formada en DOSA.</p>
         <div className="tabs mt"><button className={tab === 'alumni' ? 'on' : ''} onClick={() => setTab('alumni')}>🎓 Para alumni</button><button className={tab === 'empresas' ? 'on' : ''} onClick={() => setTab('empresas')}>🏢 Para empresas</button></div>
@@ -90,10 +135,19 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="franja" style={{ paddingTop: 0 }}>
+      <section className="franja">
+        <span className="kicker">Para empresas</span>
+        <h2 className="h2 mt1">Contrata a gente <span className="r">que ya conoces</span></h2>
+        <div className="antes mt">
+          {[['Publicar en un portal y recibir 300 CV', 'Candidatos de tu sector, filtrados por ciclo'], ['Entrevistar a ciegas', 'Perfil, mensaje y CV en PDF en un clic'], ['Pagar por cada anuncio', 'Gratis para empresas colaboradoras'], ['Correos sueltos y hojas de cálculo', 'Un panel para todo el proceso']].map(([a, b]) => (
+            <div className="par" key={a}><span className="viejo">{a}</span><span className="flecha">→</span><span className="nuevo">{b}</span></div>))}
+        </div>
+      </section>
+
+      <section className="franja cierre" style={{ paddingTop: 0 }}>
         <div className="panel rojo g2" style={{ alignItems: 'center' }}>
           <div>
-            <h2 className="h2">Una vez de DOSA,<br />siempre de DOSA ❤️</h2>
+            <h2 className="h2"><span className="ln"><span>Una vez de DOSA,</span></span><span className="ln"><span>siempre de DOSA ❤️</span></span></h2>
             <p className="lead mt1">Buenos cristianos y honrados ciudadanos… y también buenos profesionales. Únete y sigue creciendo con nosotros.</p>
           </div>
           <div className="fila" style={{ justifyContent: 'flex-end' }}><Link className="btn b-blanco" to="/registro">Unirme</Link><Link className="btn b-linea" to="/entrar">Ya tengo cuenta</Link></div>
@@ -108,7 +162,7 @@ export function Landing() {
         <details><summary>¿Cuánto tarda la validación?</summary><p>Normalmente unos pocos días laborables. Te avisaremos por correo y, mientras, podrás completar tu perfil.</p></details>
       </section>
       <Pie />
-    </>
+    </div>
   )
 }
 
