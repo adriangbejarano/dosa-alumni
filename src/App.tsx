@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
+import { Cursor, ScrollSuave } from './efectos'
 import { nombreCompleto, type Rol } from './lib'
 import { Landing, Login, Registro, Recuperar, NuevaClave, Pendiente } from './pages/publicas'
 import { AlumniInicio, Ofertas, OfertaDetalle, MisCandidaturas, Ventajas, Eventos, Directorio, PerfilAlumni } from './pages/alumni'
@@ -51,6 +52,9 @@ function Zona({ rol, children }: { rol: Rol; children: ReactNode }) {
 
 export default function App() {
   return (
+    <>
+    <ScrollSuave />
+    <Cursor />
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/entrar" element={<Login />} />
@@ -82,5 +86,6 @@ export default function App() {
       <Route path="/admin/eventos" element={<Zona rol="admin"><AdminEventos /></Zona>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   )
 }

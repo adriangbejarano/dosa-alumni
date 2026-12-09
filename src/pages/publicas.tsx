@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
+import { Cargando, Pildoras, franjasFoto, inclinar, revelarCaja, sinMovimiento } from '../efectos'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { CICLOS, ETAPAS, errorES, supabase } from '../lib'
@@ -35,17 +36,25 @@ function Pie() {
 export function Landing() {
   const [tab, setTab] = useState<'alumni' | 'empresas'>('alumni')
   const raiz = useRef<HTMLDivElement>(null)
+  const intro = useRef<gsap.core.Timeline | null>(null)
+  const [listo, setListo] = useState(false)
+  const acabar = useCallback(() => setListo(true), [])
+  useEffect(() => { if (listo) intro.current?.play() }, [listo])
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (sinMovimiento()) return
+    let quitarTilt = () => {}
     const ctx = gsap.context(() => {
-      const t = gsap.timeline({ defaults: { ease: 'power4.out' } })
-      t.from('.hero .kicker', { y: 12, opacity: 0, duration: .5 })
-        .from('.hero h1 .ln > *', { yPercent: 105, duration: 1, stagger: .12 }, '-=.2')
+      const t = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
+      intro.current = t
+      t.add(revelarCaja(raiz.current!.querySelector('.hero .kicker')!), 0)
+      t.from('.hero h1 .ln > *', { yPercent: 105, duration: 1, stagger: .12 }, '-=.2')
         .from('.hero p, .hero .fila, .hero .badges span', { y: 18, opacity: 0, duration: .6, stagger: .06 }, '-=.6')
-        .from('.retratos img', { y: 120, opacity: 0, rotate: () => gsap.utils.random(-6, 6), duration: 1, stagger: .1, ease: 'back.out(1.3)' }, '-=.6')
+        .from('.retratos .ret', { y: 120, opacity: 0, rotate: () => gsap.utils.random(-6, 6), duration: 1, stagger: .1, ease: 'back.out(1.3)' }, '-=.6')
+      gsap.utils.toArray<HTMLElement>('.retratos img').forEach((img, i) => t.add(franjasFoto(img), 1.1 + i * .12))
+      t.from('.hero .pildoras', { scaleX: 0, transformOrigin: 'left', duration: .6, ease: 'power3.out', stagger: .1 }, 1)
         .from('.mock .flota', { scale: .7, opacity: 0, duration: .6, stagger: .15, ease: 'back.out(2)' }, '-=.4')
       gsap.to('.mock .flota', { y: -8, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: .5 })
-      gsap.utils.toArray<HTMLElement>('.retratos img').forEach((img, i) => gsap.to(img, { yPercent: [-6, 6, -10, 4][i], ease: 'none', scrollTrigger: { trigger: '.mock', start: 'top bottom', end: 'bottom top', scrub: true } }))
+      gsap.utils.toArray<HTMLElement>('.retratos .ret').forEach((img, i) => gsap.to(img, { yPercent: [-6, 6, -10, 4][i], ease: 'none', scrollTrigger: { trigger: '.mock', start: 'top bottom', end: 'bottom top', scrub: true } }))
       const cinta = gsap.to('.cinta .pista', { xPercent: -50, duration: 32, ease: 'none', repeat: -1 })
       ScrollTrigger.create({ onUpdate: s => { gsap.to(cinta, { timeScale: 1 + Math.min(Math.abs(s.getVelocity()) / 400, 4), duration: .2, overwrite: true, onComplete: () => { gsap.to(cinta, { timeScale: 1, duration: 1 }) } }) } })
       gsap.utils.toArray<HTMLElement>('.aparece').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }))
@@ -60,15 +69,18 @@ export function Landing() {
           .to(par.querySelector('.viejo'), { opacity: .45, duration: .3 }, '<.3')
           .from(par.querySelector('.nuevo'), { y: 24, opacity: 0, duration: .6, ease: 'power3.out' }, '<')
       })
+      gsap.utils.toArray<HTMLElement>('main .kicker, .franja .kicker').forEach(k => revelarCaja(k, 0, true))
       gsap.from('.cierre h2 .ln > *', { yPercent: 105, duration: 1, stagger: .1, ease: 'power4.out', scrollTrigger: { trigger: '.cierre', start: 'top 75%' } })
     }, raiz)
-    return () => ctx.revert()
+    quitarTilt = inclinar('.retratos .ret, .mock .flota, .panel .flota', raiz.current!)
+    return () => { quitarTilt(); ctx.revert() }
   }, [])
   return (
     <div ref={raiz}>
+      <Cargando alAcabar={acabar} />
       <Cabecera />
       <section className="hero"><div className="in">
-        <span className="kicker">🎓 La red de antiguos alumnos de DOSA</span>
+        <div className="fila" style={{ gap: 14 }}><span className="kicker">🎓 La red de antiguos alumnos de DOSA</span><Pildoras /><Pildoras color="var(--tinta)" n={8} /></div>
         <h1 className="mt"><span className="ln"><span>Saliste del cole.</span></span><span className="ln"><em>El cole no sale de ti.</em></span></h1>
         <p>Empleo, ventajas, eventos y una comunidad de gente que pasó por las mismas aulas y talleres que tú.</p>
         <div className="fila mt">
@@ -79,7 +91,7 @@ export function Landing() {
           <span>💼 Bolsa de empleo</span><span>🎁 Ventajas exclusivas</span><span>📅 Eventos y reencuentros</span><span>👥 Directorio</span>
         </div>
         <div className="mock mt2" style={{ maxWidth: 940, margin: '50px auto 0' }}>
-          <div className="retratos">{['fp-dam', 'fp-marketing', 'fp-teleco', 'fp-diseno'].map(f => <img key={f} src={'/' + f + '.jpg'} alt="" />)}</div>
+          <div className="retratos">{['fp-dam', 'fp-marketing', 'fp-teleco', 'fp-diseno'].map(f => <div className="ret" key={f}><img src={'/' + f + '.jpg'} alt="" /></div>)}</div>
           <div className="flota f1" style={{ left: '-2%', bottom: '22%', transform: 'rotate(-3deg)' }}><span className="ico">💼</span><div style={{ textAlign: 'left' }}><b>Técnico/a de mantenimiento</b><small>Empresa colaboradora · Madrid</small></div></div>
           <div className="flota" style={{ right: '-2%', top: '40%', transform: 'rotate(2deg)' }}><span className="ico">⭐</span><div style={{ textAlign: 'left' }}><b>¡Te han preseleccionado!</b><small>Desarrollador/a junior · DAM</small></div></div>
           <div className="flota f3" style={{ left: '34%', bottom: '-6%' }}><span className="ico">🎉</span><div style={{ textAlign: 'left' }}><b>Encuentro Alumni</b><small>Patio del cole · ¡apúntate!</small></div></div>
@@ -89,7 +101,7 @@ export function Landing() {
       <div className="cinta" aria-hidden="true"><div className="pista">{[0, 1].map(k => <span key={k}>{['Marketing y Publicidad', 'DAM', 'Mecatrónica', 'Telecomunicaciones', 'Soldadura y Calderería', 'Mecanizado', 'Guía en el Medio Natural', 'SMR', 'Instalaciones Eléctricas', 'TSEAS', 'Diseño en Fabricación Mecánica', 'Construcciones Metálicas', 'Mantenimiento Electromecánico'].map(c => <i key={c}>{c}</i>)}</span>)}</div></div>
 
       <section className="franja aparece">
-        <span className="kicker">Desde 1947</span>
+        <div className="fila" style={{ gap: 14 }}><span className="kicker">Desde 1947</span><Pildoras color="var(--tinta)" n={8} /></div>
         <div className="cifras mt">
           <div className="cifra"><b data-n="1947" data-y="1">1947</b><span>Doce chavales y dos balones: así empezó la casa</span></div>
           <div className="cifra"><b data-n="1400" data-pre="+">+1.400</b><span>Alumnos en el cole hoy</span></div>
