@@ -1,26 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { ESTADOS_CAND, TIPOS, errorES, fecha, nombreCompleto, supabase, type Alumni, type Empresa, type Estado, type Evento, type Oferta, type Perfil, type Rol, type Ventaja } from '../lib'
 
 type PerfilFull = Perfil & { alumni: Alumni | null; empresas: Empresa | null }
 const EST: Record<Estado, string> = { pendiente: '⏳ Pendiente', aprobado: '✅ Aprobado', rechazado: '🙅 Rechazado', bloqueado: '⛔ Bloqueado' }
 const ROL: Record<Rol, string> = { alumni: '🎓 Alumni', empresa: '🏢 Empresa', admin: '🛠️ Admin' }
-
-export function AdminPanel() {
-  const [s, setS] = useState<Record<string, number> | null>(null)
-  useEffect(() => { supabase.rpc('estadisticas').then(({ data }) => setS(data as Record<string, number>)) }, [])
-  const items: [string, string, string, string][] = [['pendientes', '⏳', 'Altas pendientes', '/admin/altas'], ['alumni', '🎓', 'Alumni activos', '/admin/usuarios'], ['empresas', '🏢', 'Empresas activas', '/admin/usuarios'], ['ofertas', '💼', 'Ofertas publicadas', '/admin/ofertas'], ['candidaturas', '📨', 'Candidaturas', '/admin/ofertas'], ['contratados', '🎉', 'Contrataciones', '/admin/ofertas']]
-  return (
-    <>
-      <div className="panel">
-        <span className="kicker">🛠️ Administración</span>
-        <h1 className="h1 mt1">Panel de <span className="r">DOSA Alumni</span></h1>
-        {s && s.pendientes > 0 && <Link to="/admin/altas" className="btn b-rojo mt">✅ Revisar {s.pendientes} alta{s.pendientes > 1 ? 's' : ''} pendiente{s.pendientes > 1 ? 's' : ''}</Link>}
-      </div>
-      <div className="g3 mt">{items.map(([k, e, t, to]) => <Link key={k} to={to} className={'card click' + (k === 'pendientes' && s?.pendientes ? ' roja' : '')}><span className="emo">{e}</span><div className="stat" style={k === 'pendientes' && s?.pendientes ? { color: '#fff' } : {}}>{s ? s[k] : '…'}</div><p>{t}</p></Link>)}</div>
-    </>
-  )
-}
 
 function FichaUsuario({ u }: { u: PerfilFull }) {
   const a = u.alumni, e = u.empresas

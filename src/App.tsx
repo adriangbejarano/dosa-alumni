@@ -2,11 +2,12 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { Cursor, ScrollSuave } from './efectos'
+import { AlumniInicio, EmpresaInicio, AdminPanel } from './paneles'
 import { nombreCompleto, type Rol } from './lib'
 import { Landing, Login, Registro, Recuperar, NuevaClave, Pendiente } from './pages/publicas'
-import { AlumniInicio, Ofertas, OfertaDetalle, MisCandidaturas, Ventajas, Eventos, Directorio, PerfilAlumni } from './pages/alumni'
-import { EmpresaInicio, OfertaForm, Candidatos, PerfilEmpresa } from './pages/empresa'
-import { AdminPanel, AdminAltas, AdminUsuarios, AdminOfertas, AdminVentajas, AdminEventos } from './pages/admin'
+import { Ofertas, OfertaDetalle, MisCandidaturas, Ventajas, Eventos, Directorio, PerfilAlumni } from './pages/alumni'
+import { OfertaForm, Candidatos, PerfilEmpresa } from './pages/empresa'
+import { AdminAltas, AdminUsuarios, AdminOfertas, AdminVentajas, AdminEventos } from './pages/admin'
 
 const MENUS: Record<Rol, [string, string][]> = {
   alumni: [['/app', '🏠 Inicio'], ['/app/ofertas', '💼 Empleo'], ['/app/candidaturas', '📨 Mis candidaturas'], ['/app/ventajas', '🎁 Ventajas'], ['/app/eventos', '📅 Eventos'], ['/app/directorio', '👥 Directorio'], ['/app/perfil', '🙂 Mi perfil']],

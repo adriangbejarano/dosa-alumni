@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { CICLOS, ESTADOS_CAND, ETAPAS, TIPOS, TODOS_CICLOS, errorES, fecha, nombreCompleto, supabase, type Alumni, type Candidatura, type Evento, type Oferta, type Ventaja } from '../lib'
@@ -20,43 +20,6 @@ export function OfertaCard({ o, to }: { o: Oferta; to: string }) {
       <p><b>{o.empresas?.razon_social}</b>{o.ubicacion ? ' · 📍 ' + o.ubicacion : ''}{o.modalidad ? ' · ' + o.modalidad : ''}</p>
       {o.ciclos?.length > 0 && <div className="fila mt1">{o.ciclos.slice(0, 3).map(c => <span key={c} className="chip">{c}</span>)}{o.ciclos.length > 3 && <span className="chip">+{o.ciclos.length - 3}</span>}</div>}
     </Link>
-  )
-}
-
-export function AlumniInicio() {
-  const { perfil } = useAuth()
-  const [a] = useAlumni()
-  const [ofertas, setOfertas] = useState<Oferta[]>([])
-  const [eventos, setEventos] = useState<Evento[]>([])
-  const [nCand, setNCand] = useState(0)
-  useEffect(() => {
-    supabase.from('ofertas').select(SEL_OFERTA).eq('estado', 'publicada').order('created_at', { ascending: false }).limit(6).then(({ data }) => setOfertas((data || []) as Oferta[]))
-    supabase.from('eventos').select('*').gte('fecha', new Date().toISOString()).order('fecha').limit(3).then(({ data }) => setEventos((data || []) as Evento[]))
-    supabase.from('candidaturas').select('id', { count: 'exact', head: true }).then(({ count }) => setNCand(count || 0))
-  }, [])
-  const mias = useMemo(() => a?.ciclo ? ofertas.filter(o => o.ciclos.includes(a.ciclo!)) : [], [ofertas, a])
-  const falta = a && (!a.cv_path || !a.bio)
-  return (
-    <>
-      <div className="panel">
-        <span className="kicker">🎓 {a?.ciclo || a?.etapa || 'Alumni'}{a?.promocion ? ' · Promoción ' + a.promocion : ''}</span>
-        <h1 className="h1 mt1">¡Hola, <span className="r">{perfil?.nombre || 'alumni'}</span>! 👋</h1>
-        <p className="lead mt1">Esto es lo que se mueve hoy en DOSA Alumni.</p>
-        <div className="g3 mt">
-          <div className="flota"><span className="ico">💼</span><div><b>{ofertas.length} ofertas</b><small>publicadas ahora</small></div></div>
-          <div className="flota"><span className="ico">📨</span><div><b>{nCand} candidaturas</b><small>enviadas por ti</small></div></div>
-          <div className="flota"><span className="ico">📅</span><div><b>{eventos.length} eventos</b><small>próximamente</small></div></div>
-        </div>
-      </div>
-      {falta && <div className="aviso mt">📄 Completa tu perfil y sube tu CV para poder apuntarte a ofertas. <Link to="/app/perfil" className="r"><b>Ir a mi perfil →</b></Link></div>}
-      <div className="entre mt2"><h2 className="h2">{mias.length ? <>Ofertas para <span className="r">tu ciclo</span></> : <>Últimas <span className="r">ofertas</span></>}</h2><Link to="/app/ofertas" className="btn b-linea b-mini">Ver todas →</Link></div>
-      <div className="g3 mt">{(mias.length ? mias : ofertas).slice(0, 6).map(o => <OfertaCard key={o.id} o={o} to={'/app/ofertas/' + o.id} />)}</div>
-      {!ofertas.length && <div className="vacio mt">Todavía no hay ofertas publicadas. ¡Pronto llegarán! 🚀</div>}
-      {eventos.length > 0 && <>
-        <div className="entre mt2"><h2 className="h2">Próximos <span className="r">eventos</span></h2><Link to="/app/eventos" className="btn b-linea b-mini">Ver todos →</Link></div>
-        <div className="g3 mt">{eventos.map(e => <Link key={e.id} to="/app/eventos" className="card click crema"><span className="emo">{e.emoji}</span><h3>{e.titulo}</h3><p>📅 {fecha(e.fecha, true)}{e.lugar ? ' · ' + e.lugar : ''}</p></Link>)}</div>
-      </>}
-    </>
   )
 }
 

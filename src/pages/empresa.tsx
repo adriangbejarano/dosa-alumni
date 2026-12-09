@@ -3,39 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ESTADOS_CAND, TIPOS, TODOS_CICLOS, errorES, fecha, nombreCompleto, supabase, type Alumni, type Candidatura, type Empresa, type Oferta, type Perfil } from '../lib'
 
-const EST_OF: Record<string, string> = { borrador: '📝 Borrador', publicada: '🟢 Publicada', cerrada: '🔒 Cerrada', retirada: '⛔ Retirada' }
-
-export function EmpresaInicio() {
-  const { perfil } = useAuth()
-  const [ofertas, setOfertas] = useState<(Oferta & { candidaturas: { count: number }[] })[] | null>(null)
-  const [emp, setEmp] = useState<Empresa | null>(null)
-  useEffect(() => {
-    supabase.from('ofertas').select('*, candidaturas(count)').eq('empresa_id', perfil!.id).order('created_at', { ascending: false }).then(({ data }) => setOfertas((data || []) as never))
-    supabase.from('empresas').select('*').eq('id', perfil!.id).single().then(({ data }) => setEmp(data as Empresa))
-  }, [perfil])
-  const total = (ofertas || []).reduce((s, o) => s + (o.candidaturas?.[0]?.count || 0), 0)
-  return (
-    <>
-      <div className="panel">
-        <span className="kicker">🏢 {emp?.razon_social || 'Empresa'}</span>
-        <h1 className="h1 mt1">Encuentra talento <span className="r">DOSA</span></h1>
-        <div className="g3 mt">
-          <div className="flota"><span className="ico">💼</span><div><b>{(ofertas || []).filter(o => o.estado === 'publicada').length} ofertas activas</b><small>de {(ofertas || []).length} en total</small></div></div>
-          <div className="flota"><span className="ico">📨</span><div><b>{total} candidaturas</b><small>recibidas</small></div></div>
-          <Link to="/empresa/nueva" className="flota" style={{ textDecoration: 'none', background: 'var(--rojo)', color: '#fff' }}><span className="ico">➕</span><div><b>Publicar oferta</b><small style={{ color: '#ffe3e6' }}>En un par de minutos</small></div></Link>
-        </div>
-      </div>
-      {emp && !emp.descripcion && <div className="aviso mt">✍️ Añade una descripción de tu empresa: ayuda a que los alumni se animen a apuntarse. <Link to="/empresa/perfil" className="r"><b>Completar →</b></Link></div>}
-      <h2 className="h2 mt2">Tus <span className="r">ofertas</span></h2>
-      {ofertas === null ? <div className="cargando">Cargando…</div> : !ofertas.length ? <div className="vacio mt">Aún no has publicado ninguna oferta. <Link to="/empresa/nueva" className="r"><b>Publicar la primera →</b></Link></div> : (
-        <div className="scroll mt"><table className="tabla"><thead><tr><th>Oferta</th><th>Tipo</th><th>Estado</th><th>Publicada</th><th>Candidatos</th><th></th></tr></thead><tbody>
-          {ofertas.map(o => <tr key={o.id}><td><b>{o.titulo}</b></td><td>{TIPOS[o.tipo]}</td><td>{EST_OF[o.estado]}</td><td>{fecha(o.created_at)}</td>
-            <td><Link className="btn b-rojo b-mini" to={`/empresa/ofertas/${o.id}/candidatos`}>👥 {o.candidaturas?.[0]?.count || 0}</Link></td>
-            <td><Link className="btn b-linea b-mini" to={`/empresa/ofertas/${o.id}`}>Editar</Link></td></tr>)}
-        </tbody></table></div>)}
-    </>
-  )
-}
 
 const VACIA = { titulo: '', descripcion: '', requisitos: '', ciclos: [] as string[], tipo: 'empleo', jornada: '', modalidad: 'Presencial', ubicacion: 'Madrid', salario: '', estado: 'publicada', cierra_el: '' }
 

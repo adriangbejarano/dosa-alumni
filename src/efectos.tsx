@@ -28,12 +28,12 @@ export function ScrollSuave() {
 export function Cursor() {
   useEffect(() => {
     if (sinMovimiento() || !puntero()) return
-    const c = document.createElement('div'); c.className = 'cursor'
+    const c = document.createElement('div'); c.className = 'cursor oculto'
     const t = document.createElement('span'); c.appendChild(t)
     document.body.appendChild(c); document.documentElement.classList.add('con-cursor')
     const x = gsap.quickTo(c, 'x', { duration: .35, ease: 'power3' }), y = gsap.quickTo(c, 'y', { duration: .35, ease: 'power3' })
     const mover = (e: MouseEvent) => {
-      x(e.clientX); y(e.clientY)
+      x(e.clientX); y(e.clientY); c.classList.remove('oculto')
       const el = (e.target as HTMLElement).closest('a,button,label.check,select,summary,.card.click')
       c.classList.toggle('grande', !!el)
       t.textContent = el?.matches('.card.click') ? 'Ver' : ''
