@@ -47,9 +47,9 @@ export function Landing() {
         </div>
         <div className="mock mt2" style={{ maxWidth: 940, margin: '50px auto 0' }}>
           <div className="retratos">{['fp-dam', 'fp-marketing', 'fp-teleco', 'fp-diseno'].map(f => <img key={f} src={'/' + f + '.jpg'} alt="" />)}</div>
-          <div className="flota" style={{ left: '-2%', top: '12%', transform: 'rotate(-3deg)' }}><span className="ico">💼</span><div style={{ textAlign: 'left' }}><b>Técnico/a de mantenimiento</b><small>Empresa colaboradora · Madrid</small></div></div>
+          <div className="flota f1" style={{ left: '-2%', bottom: '22%', transform: 'rotate(-3deg)' }}><span className="ico">💼</span><div style={{ textAlign: 'left' }}><b>Técnico/a de mantenimiento</b><small>Empresa colaboradora · Madrid</small></div></div>
           <div className="flota" style={{ right: '-2%', top: '40%', transform: 'rotate(2deg)' }}><span className="ico">⭐</span><div style={{ textAlign: 'left' }}><b>¡Te han preseleccionado!</b><small>Desarrollador/a junior · DAM</small></div></div>
-          <div className="flota" style={{ left: '8%', bottom: '-6%' }}><span className="ico">🎉</span><div style={{ textAlign: 'left' }}><b>Encuentro Alumni</b><small>Patio del cole · ¡apúntate!</small></div></div>
+          <div className="flota f3" style={{ left: '34%', bottom: '-6%' }}><span className="ico">🎉</span><div style={{ textAlign: 'left' }}><b>Encuentro Alumni</b><small>Patio del cole · ¡apúntate!</small></div></div>
         </div>
       </div></section>
 
