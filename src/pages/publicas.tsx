@@ -81,8 +81,8 @@ export function Landing() {
       <Cabecera />
       <section className="hero"><div className="in">
         <div className="fila" style={{ gap: 14 }}><span className="kicker">🎓 La red de antiguos alumnos de DOSA</span><Pildoras /><Pildoras color="var(--tinta)" n={8} /></div>
-        <h1 className="mt"><span className="ln"><span>Saliste del cole.</span></span><span className="ln"><em>El cole no sale de ti.</em></span></h1>
-        <p>Empleo, ventajas, eventos y una comunidad de gente que pasó por las mismas aulas y talleres que tú.</p>
+        <h1 className="mt"><span className="ln"><span>Tu casa</span></span><span className="ln"><em>sigue abierta.</em></span></h1>
+        <p>Empleo, ventajas, eventos y la gente con la que creciste. DOSA Alumni es la red de antiguos alumnos de Salesianos Santo Domingo Savio.</p>
         <div className="fila mt">
           <Link className="btn b-rojo" to="/registro">Unirme a DOSA Alumni</Link>
           <Link className="btn b-linea" to="/registro?tipo=empresa">Soy empresa</Link>
